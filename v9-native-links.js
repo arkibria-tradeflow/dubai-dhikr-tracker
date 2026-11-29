@@ -47,8 +47,21 @@
     html=html.replace(anchor,'<div class="ex-surah-list">'+rows+'</div>');
     html=html.replaceAll('সহজ ১০টি সুরা','উপলব্ধ ৩০টি সুরা').replaceAll('সহজ ১০টি সূরা','উপলব্ধ ৩০টি সুরা');
     html=html.replace('শুধু বাংলা উচ্চারণে সহজ পাঠ। আপনার ১০টি ছোট সুরা প্রস্তুত রয়েছে।','১০টি ছোট সুরা অফলাইনে পড়া যায়। আরও ২০টি সুরার পাঠে ইন্টারনেট প্রয়োজন হতে পারে।');
+    let last=0;
+    try{last=Number(localStorage.getItem('zikr_quran_last_surah_v1'))||0}catch(e){}
+    if(supported.has(last)){
+      const title=SURA_BY_NO.get(last)?.title||'সুরা '+QURAN_NAMES[last-1];
+      const resume='<a class="native08-quran-resume" href="./reader.html?surah='+last+'&from='+tab+'"><span><small>সর্বশেষ খোলা সূরা</small><strong>'+esc(title)+'</strong></span><span aria-hidden="true">›</span></a>';
+      html=html.replace('<div class="ex-segment" role="tablist">',resume+'<div class="ex-segment" role="tablist">');
+    }
     return html;
   };
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('.ex-surah-row[href],.native08-quran-resume[href]');
+    if(!link)return;
+    const n=Number(new URL(link.href,location.href).searchParams.get('surah'));
+    if(supported.has(n))try{localStorage.setItem('zikr_quran_last_surah_v1',String(n))}catch(e){}
+  },true);
   const params=new URLSearchParams(location.search);
   if(params.get('view')==='quran'){
     quranTab=params.get('collection')==='all'?'all':'ten';
