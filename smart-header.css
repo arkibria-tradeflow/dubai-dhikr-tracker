@@ -1,3 +1,19 @@
+/* Phase 08 C02-A: shared native UI dimensions. Opt-in tokens; existing layouts remain unchanged until migrated. */
+:root {
+  --native08-header-height: 60px;
+  --native08-title-size: 18px;
+  --native08-subtitle-size: 12px;
+  --native08-logo-size: 32px;
+  --native08-nav-height: 58px;
+  --native08-page-padding: 16px;
+  --native08-card-padding: 12px;
+  --native08-gap-small: 8px;
+  --native08-gap: 12px;
+  --native08-radius: 12px;
+  --native08-touch-target: 44px;
+  --native08-icon-size: 24px;
+}
+
 /* Smart mobile navigation header. Mounted independently of the scrolling page:
    avoids sticky-position limitations from transforms and clipped containers. */
 .smart-head{
