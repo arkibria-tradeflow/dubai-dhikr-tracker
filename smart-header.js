@@ -99,6 +99,56 @@
     screen=dest||fallback;lastPage=screen;
     render();window.scrollTo(0,0);
   },true);
+  // C02-D: one shared popover, using existing delegated application actions.
+  let menu=null,menuTrigger=null;
+  function closeMenu(restore=false){
+    if(!menu)return;
+    menu.remove();menu=null;
+    menuTrigger?.setAttribute('aria-expanded','false');
+    if(restore&&menuTrigger?.isConnected&&!menuTrigger.closest('[inert]'))menuTrigger.focus();
+    menuTrigger=null;
+  }
+  function decorateMenu(){
+    if(hiddenScreens.has(screen))return;
+    const head=document.getElementById('root')?.querySelector(selector);
+    if(!head||head.querySelector('[data-native08-menu]'))return;
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.dataset.native08Menu='';
+    trigger.setAttribute('aria-label','আরও বিকল্প');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.style.cssText='min-width:44px;min-height:44px;flex:0 0 44px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font-size:24px';
+    trigger.textContent='⋮';
+    head.appendChild(trigger);
+  }
+  function openMenu(trigger){
+    if(menu){closeMenu(true);return}
+    menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');
+    menu=document.createElement('div');
+    menu.setAttribute('role','dialog');menu.setAttribute('aria-label','আরও বিকল্প');
+    menu.style.cssText='position:fixed;z-index:1000;right:16px;max-width:calc(100vw - 32px);width:240px;padding:8px;border:1px solid #507159;border-radius:12px;background:#143c31;color:#f5efda;box-shadow:0 8px 24px #0005;max-height:65dvh;overflow:auto';
+    menu.style.top=Math.min(trigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';
+    const items=[['হোম','nav','today'],['লোকেশন ও নামাজের সময়','geo','open'],['লেখার আকার','font-size',''],['সেটিংস','nav','settings']];
+    for(const [label,action,value] of items){
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.style.cssText='display:block;width:100%;min-height:44px;text-align:left;padding:8px 12px;background:transparent;color:inherit;border:0;border-radius:8px;font:inherit';
+      if(action==='geo')b.dataset.geo=value;
+      else {b.dataset.action=action;if(value)b.dataset.screen=value}
+      menu.appendChild(b);
+    }
+    document.body.appendChild(menu);menu.querySelector('button').focus();
+  }
+  document.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-native08-menu]');
+    if(trigger){event.preventDefault();event.stopImmediatePropagation();openMenu(trigger);return}
+    if(menu&&!menu.contains(event.target))closeMenu(false);
+    else if(menu&&event.target.closest('button')){const current=menu;queueMicrotask(()=>{if(menu===current)closeMenu(false)})}
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(menu&&event.key==='Escape'){event.preventDefault();closeMenu(true)}
+  });
+  window.addEventListener('resize',()=>closeMenu(false));
+  window.addEventListener('scroll',()=>closeMenu(false),{passive:true});
   function rebuild(){
     const candidate=findSource();
     const changedScreen=activeScreen!==screen;
@@ -177,9 +227,11 @@
   const previousRender=render;
   render=function(){
     // Hide before the app replaces the old header so no stale header can stay interactive.
+    closeMenu(false);
     show(false);
     const output=previousRender();
     decorateSecondary();
+    decorateMenu();
     rebuild();
     lastY=viewportY();
     return output;
