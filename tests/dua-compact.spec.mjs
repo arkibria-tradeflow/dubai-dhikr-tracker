@@ -112,6 +112,8 @@ test('Dua reader navigation and saved daily count still work',async({page})=>{
 test('settings entry remains reachable from compact Dua page',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await openDuas(page);
-  await page.locator('.dc-dua-page .ex-top-action[data-screen="settings"]').click();
+  await page.locator('.dc-dua-page [data-native08="menu"]').click();
+  await expect(page.locator('.dc-dua-page .native08-menu')).toBeVisible();
+  await page.locator('.dc-dua-page [data-native08="settings"]').click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
 });
