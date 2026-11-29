@@ -56,7 +56,7 @@
     }
     return html;
   };
-  document.addEventListener('click',event=>{
+  if(typeof document!=='undefined')document.addEventListener('click',event=>{
     const link=event.target.closest('.ex-surah-row[href],.native08-quran-resume[href]');
     if(!link)return;
     const n=Number(new URL(link.href,location.href).searchParams.get('surah'));

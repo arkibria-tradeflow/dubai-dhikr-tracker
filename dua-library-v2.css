@@ -216,4 +216,4 @@
   .dl2-page *{scroll-behavior:auto!important;transition:none!important}
 }
 /* Phase 08 C04: compact directory without changing reader controls. */
-.dl2-page .dl2-intro{padding:4px 1px 6px;margin-bottom:6px}.dl2-page .dl2-intro h1{font-size:18px}.dl2-page .dl2-cat{min-height:62px;padding:8px 10px}.dl2-page .dl2-item .dl2-open{min-height:58px}.dl2-page .dl2-directory{margin-bottom:8px}
+.dl2-page .dl2-intro{padding:4px 1px 6px;margin-bottom:6px}.dl2-page .dl2-intro h1{font-size:18px}.dl2-page .dl2-cat{min-height:74px;padding:8px 10px}.dl2-page .dl2-item .dl2-open{min-height:58px}.dl2-page .dl2-directory{margin-bottom:8px}
