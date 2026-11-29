@@ -97,3 +97,6 @@
 @media(prefers-reduced-motion:reduce){
   .p2-primary,.p2-personal,.p2-secondary-links>button{transition:none!important}
 }
+
+/* Phase 08 C03: compact dashboard */
+.p2-home .p2-intro{padding:4px 2px 8px}.p2-home .p2-primary{min-height:60px;padding:10px 12px;box-shadow:none;border-radius:12px}.p2-home .p2-primary strong{font-size:15px}.p2-home .p2-secondary-links{grid-template-columns:1fr;gap:8px;margin:8px 0}.p2-home .p2-secondary-links>button{min-height:52px;padding:8px 12px;border-radius:12px}.p2-home .p2-status-row{margin-top:8px}.p2-home .p2-time-strip{margin-bottom:8px}.native08-worship .ex-more-list>button{min-height:56px;padding:10px 12px;border-radius:12px}.native08-worship .ex-more-list{gap:8px}
