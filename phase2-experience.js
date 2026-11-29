@@ -30,7 +30,7 @@
     return [
       '<div class="ex-view p2-home">',expHeader(),
       '<section class="p2-intro"><span class="p2-eyebrow">আসসালামু আলাইকুম · '+esc(currentCity())+'</span>',
-      '<p>'+esc(banglaDate(today.day))+'</p></section>',
+      '<h1 style="font-size:14px;margin:2px 0;line-height:1.4">'+esc(banglaDate(today.day))+'</h1></section>',
       '<div class="p2-time-strip"><span><small>পরবর্তী নামাজ</small><strong>'+esc(nextLabel)+'</strong></span><b>'+esc(nextTime)+'</b></div>',
       headline,
       '<button class="p2-personal" data-d21="open-list"><span class="p2-personal-icon">✦</span><span><strong>দৈনিক ২১ বার যিকির</strong><small>৩টি যিকির · '+bn(personal)+' / ৬৩ বার হয়েছে</small></span><span aria-hidden="true">›</span></button>',
@@ -41,6 +41,7 @@
       '<button data-action="nav" data-screen="quran"><span>▤</span><span><strong>কুরআন পাঠ</strong><small>আজ '+bn((qdb[today.day]||[]).length)+' সূরা সম্পন্ন · সূরা তালিকা</small></span><span>›</span></button>',
       '<button data-action="nav" data-screen="duas"><span>✧</span><span><strong>আজকের দোয়া</strong><small>দোয়ার সংগ্রহ</small></span><span>›</span></button>',
       '<button data-action="nav" data-screen="stories"><span>▧</span><span><strong>আজকের অনুপ্রেরণা</strong><small>ইসলামিক গল্প পড়ুন</small></span><span>›</span></button>',
+      '<button data-action="nav" data-screen="night"><span>☾</span><span><strong>তাহাজ্জুদ</strong><small>রাতের নামাজ ও আমল</small></span><span aria-hidden="true">›</span></button>',
       '</div>',
       '<div class="ex-mini-title"><h2>আজকের সারাংশ</h2><button data-action="nav" data-screen="history">রেকর্ড ›</button></div>',
       '<section class="p2-status-row" aria-label="আজকের অগ্রগতি">',
