@@ -25,7 +25,8 @@ async function ready(page){
   await page.waitForFunction(()=>!loading&&validTimes(dayInfo().tm));
 }
 async function settings(page){
-  await page.locator('.ex-top-action[data-screen="settings"]').click();
+  await page.locator('#root [data-native08-menu]').first().click();
+  await page.getByRole('dialog',{name:'আরও বিকল্প'}).getByRole('button',{name:'সেটিংস',exact:true}).click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
 }
 async function setBackup(page,payload,name='backup.json'){

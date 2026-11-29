@@ -66,7 +66,8 @@ test('surah filters and navigation stay functional after compact layout',async({
   await expect(page.locator('.qc-quran-page .ex-surah-row.ex-unavailable')).toHaveCount(84);
   const href=await page.locator('.qc-quran-page .ex-surah-row[href]').first().getAttribute('href');
   expect(href).toContain('reader.html?surah=78&from=all');
-  await page.locator('.qc-quran-page .ex-top-action[data-screen="settings"]').click();
+  await page.locator('.qc-quran-page [data-native08-menu]').first().click();
+  await page.getByRole('dialog',{name:'আরও বিকল্প'}).getByRole('button',{name:'সেটিংস',exact:true}).click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
 });
 

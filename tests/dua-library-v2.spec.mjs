@@ -159,6 +159,7 @@ test('personal wording is labelled, and the current Dua reader and Settings rema
   await expect(page.locator('.ex-reader')).toContainText('কষ্ট ও অসুস্থতায় সাহায্য');
   await page.locator('.ex-reader [data-exp="dua-close"]').first().click();
   await expect(page.locator('.dl2-page')).toBeVisible();
-  await page.locator('.dl2-page .ex-top-action[data-screen="settings"]').click();
+  await page.locator('.dl2-page [data-native08-menu]').first().click();
+  await page.getByRole('dialog',{name:'আরও বিকল্প'}).getByRole('button',{name:'সেটিংস',exact:true}).click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
 });
