@@ -31,6 +31,7 @@
   function show(next){
     next=Boolean(next&&source&&enabled()&&viewportY()>source.getBoundingClientRect().height+18);
     if(next===visible)return;
+    closeMenu(false);
     visible=next;
     bar.classList.toggle('is-visible',visible);
     bar.setAttribute('aria-hidden',visible?'false':'true');
@@ -165,13 +166,20 @@
       return;
     }
     const signature=source.outerHTML;
-    if(signature===sourceSignature)return;
+    if(signature===sourceSignature&&bar.firstElementChild)return;
     sourceSignature=signature;
     const cloned=source.cloneNode(true);
     cloned.removeAttribute('id');
     cloned.removeAttribute('aria-hidden');
     cloned.inert=false;
     cloned.classList.add('smart-head-content');
+    cloned.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    cloned.querySelectorAll('[data-native08-menu]').forEach(el=>el.setAttribute('aria-expanded','false'));
+    // Keep legacy actions until their regression coverage is migrated; compact only the floating copy.
+    cloned.style.gap='4px';
+    cloned.querySelectorAll('button').forEach(el=>{el.style.flexShrink='0'});
+    const heading=cloned.querySelector('.ex-appmark,[data-native08-secondary],.brand');
+    if(heading){heading.style.minWidth='0';heading.style.overflow='hidden';heading.querySelectorAll('strong,small').forEach(el=>{el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.textOverflow='ellipsis'})}
     const wrap=document.createElement('div');
     wrap.className='smart-head-inner';
     wrap.appendChild(cloned);
@@ -249,6 +257,8 @@
     show(false);
     window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   },true);
+  decorateSecondary();
+  decorateMenu();
   rebuild();
   lastY=viewportY();
 })();
