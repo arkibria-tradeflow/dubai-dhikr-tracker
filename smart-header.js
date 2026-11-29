@@ -45,6 +45,60 @@
     if(!root||!enabled())return null;
     return root.querySelector(selector);
   }
+  // C02-C: retain existing header controls and add secondary navigation in place.
+  const secondary={
+    prayers:['নামাজ','পাঁচ ওয়াক্ত নামাজ','worship'],
+    duas:['দোয়া','বিভিন্ন পরিস্থিতির দোয়া','worship'],
+    night:['তাহাজ্জুদ','রাতের নফল নামাজ','worship'],
+    daily21:['দৈনিক যিকির','নিয়মিত যিকির ও তাসবিহ','worship'],
+    'asma-list':['আসমাউল হুসনা','আল্লাহর সুন্দর নামসমূহ','worship'],
+    history:['আমার রেকর্ড','দৈনন্দিন আমলের ইতিহাস','more'],
+    settings:['সেটিংস','ব্যক্তিগত পছন্দ ও ব্যবস্থাপনা','more']
+  };
+  const visits=[];
+  let lastPage=screen;
+  function decorateSecondary(){
+    if(lastPage!==screen){visits.push(lastPage);if(visits.length>40)visits.shift();lastPage=screen}
+    const info=secondary[screen];
+    if(!info)return;
+    const root=document.getElementById('root');
+    const head=root?.querySelector(selector);
+    if(!head||head.querySelector('[data-native08-secondary]'))return;
+    const group=document.createElement('div');
+    group.dataset.native08Secondary='';
+    group.style.cssText='display:flex;align-items:center;gap:8px;min-width:0;flex:1';
+    const back=document.createElement('button');
+    back.type='button';
+    back.dataset.native08Back='';
+    back.setAttribute('aria-label','আগের পৃষ্ঠায় ফিরে যান');
+    back.style.cssText='min-width:44px;min-height:44px;flex:0 0 44px;border-radius:12px;background:transparent;color:inherit;border:1px solid currentColor';
+    back.textContent='←';
+    const copy=document.createElement('div');
+    copy.style.cssText='min-width:0;flex:1;text-align:left';
+    const title=document.createElement('strong');
+    title.style.cssText='display:block;font-size:var(--native08-title-size);line-height:1.35';
+    title.textContent=info[0];
+    const sub=document.createElement('small');
+    sub.style.cssText='display:block;font-size:var(--native08-subtitle-size);line-height:1.4';
+    sub.textContent=info[1];
+    copy.append(title,sub);group.append(back,copy);
+    const mark=head.querySelector('.ex-appmark,.brand');
+    if(mark)mark.replaceWith(group);
+    else if(head.matches('.ex-backhead')){
+      const oldBack=head.querySelector('button');
+      const oldTitle=head.querySelector('span');
+      if(oldBack&&oldTitle){oldBack.replaceWith(group);oldTitle.remove()}
+    }
+  }
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('[data-native08-back]'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const fallback=secondary[screen]?.[2]||'today';
+    let dest=visits.pop();
+    while(dest===screen)dest=visits.pop();
+    screen=dest||fallback;lastPage=screen;
+    render();window.scrollTo(0,0);
+  },true);
   function rebuild(){
     const candidate=findSource();
     const changedScreen=activeScreen!==screen;
@@ -125,6 +179,7 @@
     // Hide before the app replaces the old header so no stale header can stay interactive.
     show(false);
     const output=previousRender();
+    decorateSecondary();
     rebuild();
     lastY=viewportY();
     return output;
