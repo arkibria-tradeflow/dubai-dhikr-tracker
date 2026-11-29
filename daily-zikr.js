@@ -132,7 +132,7 @@
     renderExperienceNav();
     const nav=document.querySelector('.nav');
     if(nav)nav.hidden=reader;
-    if(!reader)document.querySelector('.nav [data-screen="more"]')?.classList.add('active');
+    if(!reader)document.querySelector('.nav [data-screen="worship"]')?.classList.add('active');
   };
   function renderKeepReadingPosition(){
     const top=document.querySelector('.d21-reader-scroll')?.scrollTop||0;

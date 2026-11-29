@@ -241,3 +241,14 @@ button:not(:disabled), a[href] { touch-action: manipulation; }
 @media(max-height:590px) {
   .reader .footer {max-height:44dvh;overflow-y:auto;}
 }
+
+/* Phase 08 C05: opt-in light palette; existing dark theme remains default. */
+html[data-zikr-theme="light"]{color-scheme:light;background:#f5f7f2;color:#18372b}
+html[data-zikr-theme="light"] body{background:#f5f7f2!important;color:#18372b!important}
+html[data-zikr-theme="light"] :is(.shell,.ex-view,.p2-home,.reader,.ex-reader,.dr3-reader,.nav,.ex-top,.header,.ex-backhead,.native08-menu-panel,#smart-mobile-header,.smart-head-content,.smart-head-inner,.top,.footer,.modes,.dr3-header,.dr3-options,.dr3-dock,.ex-reader-dock){background:#f5f7f2!important;color:#18372b!important;border-color:#b9c9bc!important}
+html[data-zikr-theme="light"] :is(.card,.settings-card,.ex-more-list>button,.ex-surah-row,.dl2-cat,.dl2-item,.dl2-search-wrap,.dl2-scopes,.ex-search,.story-feature,.story-section-grid button,.story-row,.p2-secondary-links>button,.p2-personal,.p2-time-strip,.p2-status-row>div,.ex-reader-paper,.ex-reader-meaning,.qc-today,.ex-segment,.story-search,.story-chip){background:#fff!important;color:#18372b!important;border-color:#b9c9bc!important;box-shadow:none!important}
+html[data-zikr-theme="light"] :is(.ex-view,.p2-home,.reader,.ex-reader,.nav,.native08-menu-panel,.settings-card,.header,#smart-mobile-header) :is(h1,h2,h3,strong,b,small,p,label,input,select){color:#18372b!important}
+html[data-zikr-theme="light"] :is(.nav-btn.active,.ex-segment .active,.dl2-active,[aria-pressed="true"]){background:#dcebdd!important;color:#164d35!important}
+html[data-zikr-theme="light"] :is(.dr3-arabic,.dr3-pron,.dr3-meaning,.dr3-source,.ex-reader-paper p){color:#18372b!important}
+html[data-zikr-theme="light"] :is(.ex-view,.reader,.ex-reader,.settings-card) a{color:#176344!important}
+html[data-zikr-theme="light"] :focus-visible{outline-color:#176344!important}
