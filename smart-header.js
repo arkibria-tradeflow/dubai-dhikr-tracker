@@ -122,19 +122,7 @@
     trigger.textContent='⋮';
     head.appendChild(trigger);
   }
-  const themeKey='zikr_theme_v1';
-  function applyTheme(value){
-    document.documentElement.dataset.zikrTheme=value==='light'?'light':'dark';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',value==='light'?'#f5f7f2':'#071017');
-  }
-  try{applyTheme(localStorage.getItem(themeKey))}catch(e){applyTheme('dark')}
-  document.addEventListener('click',event=>{
-    if(!event.target.closest('[data-native08-theme]'))return;
-    event.preventDefault();event.stopImmediatePropagation();
-    const next=document.documentElement.dataset.zikrTheme==='light'?'dark':'light';
-    try{localStorage.setItem(themeKey,next)}catch(e){}
-    applyTheme(next);closeMenu(true);
-  },true);
+  document.addEventListener('zikr:theme-changed',()=>closeMenu(true));
   function openMenu(trigger){
     if(menu){closeMenu(true);return}
     menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');

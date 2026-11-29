@@ -93,3 +93,20 @@ document.addEventListener('input',e=>{if(e.target.id==='story-search'){storyQuer
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-story]');if(!b)return;const id=b.dataset.id,cmd=b.dataset.story;if(cmd==='section'){storySection=id;storyFilter='';storySelected='';storyQuery='';render()}else if(cmd==='view'){storyView=id;try{localStorage.setItem('zikr_story_view',id)}catch{}render()}else if(cmd==='saved-nav'){storySelected='';storyQuery='';storySection='';storyFilter='saved';screen='stories';render();window.scrollTo(0,0)}else if(cmd==='open'){storySelected=id;render();window.scrollTo(0,0)}else if(cmd==='back'){storySelected='';render()}else if(cmd==='filter'){storyFilter=id;render()}else if(cmd==='save'){if(storyToggle(id))render()}else if(cmd==='share'){const x=storyCatalog.find(x=>x[0]===id);if(!x)return;const text=x[1]+'\n'+x[3]+'\n'+x[4]+'\nhttps://quran.com/'+x[6];try{if(navigator.share)await navigator.share({title:x[1],text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);toast('গল্প কপি হয়েছে')}else toast('শেয়ার করা যাচ্ছে না')}catch{}}});
 
 document.addEventListener('change',e=>{if(e.target.id==='story-sort'){storySort=e.target.value;try{localStorage.setItem('zikr_story_sort',storySort)}catch{}const el=document.getElementById('story-results');if(el)el.innerHTML=storyRows()}});
+
+// Theme preferences are independent of the floating header lifecycle.
+(function(){
+  const themeKey='zikr_theme_v1';
+  function applyTheme(value){
+    document.documentElement.dataset.zikrTheme=value==='light'?'light':'dark';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',value==='light'?'#f5f7f2':'#071017');
+  }
+  try{applyTheme(localStorage.getItem(themeKey))}catch(e){applyTheme('dark')}
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('[data-native08-theme]'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const next=document.documentElement.dataset.zikrTheme==='light'?'dark':'light';
+    try{localStorage.setItem(themeKey,next)}catch(e){}
+    applyTheme(next);document.dispatchEvent(new Event('zikr:theme-changed'));
+  },true);
+})();
