@@ -112,7 +112,9 @@
   function decorateMenu(){
     if(hiddenScreens.has(screen))return;
     const head=document.getElementById('root')?.querySelector(selector);
-    if(!head||head.querySelector('[data-native08-menu]'))return;
+    if(!head)return;
+    head.querySelectorAll('.ex-top-action,.geo-header-pin,[data-native08-theme]').forEach(el=>el.remove());
+    if(head.querySelector('[data-native08-menu]'))return;
     const trigger=document.createElement('button');
     trigger.type='button';trigger.dataset.native08Menu='';
     trigger.setAttribute('aria-label','আরও বিকল্প');
@@ -131,7 +133,7 @@
     menu.setAttribute('role','dialog');menu.setAttribute('aria-label','আরও বিকল্প');
     menu.style.cssText='position:fixed;z-index:1000;right:16px;max-width:calc(100vw - 32px);width:240px;padding:8px;border:1px solid #507159;border-radius:12px;background:#143c31;color:#f5efda;box-shadow:0 8px 24px #0005;max-height:65dvh;overflow:auto';
     menu.style.top=Math.min(trigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';
-    const items=[['হোম','nav','today'],['লোকেশন ও নামাজের সময়','geo','open'],['লেখার আকার','font-size',''],[document.documentElement.dataset.zikrTheme==='light'?'ডার্ক থিম':'লাইট থিম','theme',''],['সেটিংস','nav','settings']];
+    const items=[['হোম','nav','today'],['লেখার আকার','font-size',''],['সেটিংস','nav','settings']];
     for(const [label,action,value] of items){
       const b=document.createElement('button');b.type='button';b.textContent=label;
       b.style.cssText='display:block;width:100%;min-height:44px;text-align:left;padding:8px 12px;background:transparent;color:inherit;border:0;border-radius:8px;font:inherit';

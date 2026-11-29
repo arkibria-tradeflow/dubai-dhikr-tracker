@@ -149,7 +149,8 @@ test('floating menu is accessible only while floating header is active',async({p
   await page.setViewportSize({width:390,height:844});
   await open(page,'worship');
   await page.locator('#root [data-native08-menu]').first().click();
-  await page.getByRole('button',{name:'লাইট থিম',exact:true}).click();
+  await page.getByRole('button',{name:'সেটিংস',exact:true}).click();
+  await page.locator('#root [data-native08-theme]').click();
   await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
@@ -157,6 +158,14 @@ test('floating menu is accessible only while floating header is active',async({p
   await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
   await open(page,'worship');
   await page.locator('#root [data-native08-menu]').first().click();
-  await page.getByRole('button',{name:'ডার্ক থিম',exact:true}).click();
+  await page.getByRole('button',{name:'সেটিংস',exact:true}).click();
+  await page.locator('#root [data-native08-theme]').click();
   await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','dark');
+});
+
+test('primary headers omit theme and location shortcuts',async({page})=>{
+  for(const tab of ['today','worship','quran','stories','more']){
+    await open(page,tab);
+    await expect(page.locator('#root .ex-top .geo-header-pin,#root .ex-top .ex-top-action,#root .ex-top [data-native08-theme]')).toHaveCount(0);
+  }
 });
