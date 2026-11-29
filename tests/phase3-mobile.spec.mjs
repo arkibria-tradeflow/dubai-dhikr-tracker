@@ -138,9 +138,19 @@ test('Bengali stories categories, search, sorting, views and bookmarks',async({p
   await page.locator('#story-sort').selectOption('za');
   expect(await rows.locator('b').allTextContents()).toEqual([...ascending].reverse());
   await page.locator('#story-results [data-id="musa"]').click();
-  await expect(page.locator('.story-reader a[href^="https://quran.com/"]')).toBeVisible();
-  await page.locator('[data-story="save"]').click();
-  await page.locator('[data-story="back"]').click();
+  const reader=page.locator('.sr-book');
+  await expect(reader.locator('a[href^="https://quran.com/"]')).toBeVisible();
+  for(const control of ['toc','font','seek','mark']){
+    await reader.locator('footer [data-r="'+control+'"]').click();
+    await expect(reader.locator('.sr-sheet')).toBeVisible();
+    await reader.locator('[data-r="dismiss"]').click();
+    await expect(reader.locator('.sr-sheet')).toBeHidden();
+  }
+  await reader.locator('[data-r="mark"]').click();
+  await reader.locator('[data-r="favorite"]').click();
+  await reader.locator('[data-r="dismiss"]').click();
+  await reader.locator('[data-r="close"]').click();
+  await expect(reader).toHaveCount(0);
   await page.locator('[data-story="filter"][data-id="saved"]').click();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute('data-id','musa');

@@ -153,8 +153,8 @@
   document.addEventListener('keydown',event=>{
     if(menu&&event.key==='Escape'){event.preventDefault();closeMenu(true)}
   });
-  window.addEventListener('resize',()=>closeMenu(false));
-  window.addEventListener('scroll',()=>{if(menu&&Math.abs(viewportY()-menuY)>8)closeMenu(false)},{passive:true});
+  window.addEventListener('resize',()=>{if(!menu)return;if(menuTrigger?.isConnected){menu.style.top=Math.min(menuTrigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';menuY=viewportY()}else closeMenu(false)});
+  window.addEventListener('scroll',()=>{if(menu&&Math.abs(viewportY()-menuY)>8&&!menuTrigger?.closest('#root'))closeMenu(false)},{passive:true});
   function rebuild(){
     const candidate=findSource();
     const changedScreen=activeScreen!==screen;
@@ -221,6 +221,7 @@
     if(now<Math.max(72,source.offsetHeight+12)){
       show(false);upTravel=downTravel=0;return;
     }
+    if(menu&&menuTrigger?.closest('#root'))return;
     if(Math.abs(delta)<1)return;
     if(delta<0){
       upTravel=Math.min(100,upTravel-delta);
