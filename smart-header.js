@@ -101,7 +101,7 @@
     render();window.scrollTo(0,0);
   },true);
   // C02-D: one shared popover, using existing delegated application actions.
-  let menu=null,menuTrigger=null;
+  let menu=null,menuTrigger=null,menuY=0;
   function closeMenu(restore=false){
     if(!menu)return;
     menu.remove();menu=null;
@@ -127,7 +127,7 @@
   document.addEventListener('zikr:theme-changed',()=>closeMenu(true));
   function openMenu(trigger){
     if(menu){closeMenu(true);return}
-    menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');
+    menuY=viewportY();menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');
     menu=document.createElement('div');
     menu.className='native08-menu-panel';
     menu.setAttribute('role','dialog');menu.setAttribute('aria-label','আরও বিকল্প');
@@ -142,7 +142,7 @@
       else {b.dataset.action=action;if(value)b.dataset.screen=value}
       menu.appendChild(b);
     }
-    document.body.appendChild(menu);menu.querySelector('button').focus();
+    document.body.appendChild(menu);menu.querySelector('button').focus({preventScroll:true});
   }
   document.addEventListener('click',event=>{
     const trigger=event.target.closest('[data-native08-menu]');
@@ -154,7 +154,7 @@
     if(menu&&event.key==='Escape'){event.preventDefault();closeMenu(true)}
   });
   window.addEventListener('resize',()=>closeMenu(false));
-  window.addEventListener('scroll',()=>closeMenu(false),{passive:true});
+  window.addEventListener('scroll',()=>{if(menu&&Math.abs(viewportY()-menuY)>8)closeMenu(false)},{passive:true});
   function rebuild(){
     const candidate=findSource();
     const changedScreen=activeScreen!==screen;
@@ -240,12 +240,19 @@
   const previousRender=render;
   render=function(){
     // Hide before the app replaces the old header so no stale header can stay interactive.
-    closeMenu(false);
+    const keepMenu=menu&&activeScreen===screen&&menuTrigger?.closest('#root');
+    const retainedMenu=keepMenu?menu:null;
+    if(!keepMenu)closeMenu(false);
     show(false);
     const output=previousRender();
     decorateSecondary();
     decorateMenu();
     rebuild();
+    if(retainedMenu&&menu===retainedMenu){
+      const trigger=document.querySelector('#root [data-native08-menu]');
+      if(trigger){menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');menuY=viewportY();menu.style.top=Math.min(trigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';}
+      else closeMenu(false);
+    }
     lastY=viewportY();
     return output;
   };
