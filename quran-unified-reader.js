@@ -163,6 +163,18 @@
       (options.meaning?'<p lang="bn">পরম করুণাময়, অসীম দয়ালু আল্লাহর নামে।</p>':'')+
       '</div>';
   }
+  const positionKey='zikr_quran_position_v1:'+number;
+  let initialPosition=true;
+  function savedPosition(){
+    try{const p=JSON.parse(localStorage.getItem(positionKey)||'null');return p&&/^uv-ayah-\d+$/.test(p.id)&&Number.isFinite(p.offset)?p:null}catch(e){return null}
+  }
+  function rememberPosition(){
+    if(!rows||initialPosition)return;
+    const p=anchor();
+    if(p)try{localStorage.setItem(positionKey,JSON.stringify(p));localStorage.setItem('zikr_quran_last_surah_v1',String(number))}catch(e){}
+  }
+  scroller.addEventListener('scroll',rememberPosition,{passive:true});
+  window.addEventListener('pagehide',rememberPosition);
   function paint(preserve=true){
     if(!isValid(rows))return;
     const place=preserve?anchor():null;
@@ -177,6 +189,12 @@
     updateControls();
     fitArabicVerses();
     restore(place);
+    if(initialPosition){
+      const saved=savedPosition();
+      initialPosition=false;
+      restore(saved);
+      try{localStorage.setItem('zikr_quran_last_surah_v1',String(number))}catch(e){}
+    }
   }
   toolbar.addEventListener('change',event=>{
     const key=event.target?.dataset?.uvLayer;

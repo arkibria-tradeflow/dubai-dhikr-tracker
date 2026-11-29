@@ -144,3 +144,19 @@ test('floating menu is accessible only while floating header is active',async({p
   await expect(page.getByRole('dialog',{name:'আরও বিকল্প'})).toHaveCount(0);
   await expect(floating).toHaveAttribute('aria-hidden','true');
 });
+
+ test('theme preference persists across reload and Quran reader',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await open(page,'worship');
+  await page.locator('#root [data-native08-menu]').first().click();
+  await page.getByRole('button',{name:'লাইট থিম',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
+  await page.goto(base+'/reader.html?surah=1');
+  await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','light');
+  await open(page,'worship');
+  await page.locator('#root [data-native08-menu]').first().click();
+  await page.getByRole('button',{name:'ডার্ক থিম',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-zikr-theme','dark');
+});

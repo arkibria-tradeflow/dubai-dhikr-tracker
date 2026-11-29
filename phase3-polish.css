@@ -252,3 +252,8 @@ html[data-zikr-theme="light"] :is(.nav-btn.active,.ex-segment .active,.dl2-activ
 html[data-zikr-theme="light"] :is(.dr3-arabic,.dr3-pron,.dr3-meaning,.dr3-source,.ex-reader-paper p){color:#18372b!important}
 html[data-zikr-theme="light"] :is(.ex-view,.reader,.ex-reader,.settings-card) a{color:#176344!important}
 html[data-zikr-theme="light"] :focus-visible{outline-color:#176344!important}
+
+/* C06: Quran reading surfaces and controls in light mode. */
+html[data-zikr-theme="light"] .reader :is(.scroll,#readerBody,.uv-verses,.uv-ayah,.uv-basmala){background:#f5f7f2!important;color:#18372b!important;border-color:#b9c9bc!important}
+html[data-zikr-theme="light"] .reader :is(.uv-arabic,.uv-pron,.uv-meaning,.uv-ayah-number,.uv-endnote,.uv-size-controls button,.back){color:#18372b!important}
+html[data-zikr-theme="light"] .reader :is(.uv-size-controls button,.back){background:#fff!important;border-color:#b9c9bc!important}
