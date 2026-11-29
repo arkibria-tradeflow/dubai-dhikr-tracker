@@ -17,6 +17,30 @@
   bar.inert=true;
   document.body.appendChild(bar);
 
+
+  const primary={today:['আজকের আমল','আজকের যিকির, দোয়া ও আমল'],worship:['ইবাদত','নামাজ, যিকির ও দোয়া'],quran:['আল-কুরআন','তিলাওয়াত ও বাংলা অর্থ'],stories:['ইসলামিক গল্প','ঈমান, শিক্ষা ও অনুপ্রেরণা'],more:['আরও','রেকর্ড, সেটিংস ও অন্যান্য']};
+  const secondary={prayers:['নামাজ','পাঁচ ওয়াক্ত নামাজ'],duas:['দোয়া','বিভিন্ন পরিস্থিতির দোয়া'],night:['তাহাজ্জুদ','রাতের নফল নামাজ'],daily21:['দৈনিক যিকির','নিয়মিত যিকির ও তাসবিহ'],history:['আমার রেকর্ড','দৈনন্দিন আমলের ইতিহাস'],settings:['সেটিংস','ব্যক্তিগত পছন্দ ও ব্যবস্থাপনা']};
+  const trail=[];let previousScreen=screen;
+  const style=document.createElement('style');
+  style.textContent='.native08-head{display:flex!important;align-items:center;gap:12px;min-height:60px;padding:8px 0!important;position:relative}.native08-copy{flex:1;min-width:0}.native08-copy strong,.native08-copy small{display:block}.native08-copy strong{font-size:18px;line-height:1.4}.native08-copy small{font-size:12px;opacity:.75}.native08-btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:22px}.native08-menu{position:absolute;right:0;top:100%;z-index:80;min-width:190px;padding:8px;border:1px solid currentColor;border-radius:12px;background:var(--paper,#102128);color:var(--ink,#fff);box-shadow:0 8px 24px #0004}.native08-menu button{display:block;width:100%;text-align:left;min-height:44px;background:transparent;border:0;color:inherit;padding:8px}.native08-menu[hidden]{display:none!important}.nav-in{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0!important;padding:0!important}.nav-btn{min-width:0!important;min-height:58px!important;padding:4px!important}.nav-btn svg{width:24px;height:24px}.nav[hidden]{display:none!important}';
+  document.head.appendChild(style);
+  function decorate(){
+    if(hiddenScreens.has(screen))return;
+    const root=document.getElementById('root'),head=root?.querySelector(selector),copy=primary[screen]||secondary[screen];
+    if(!head||!copy||head.classList.contains('native08-head'))return;
+    head.classList.add('native08-head');
+    head.replaceChildren();
+    const lead=document.createElement('button');lead.className='native08-btn';lead.type='button';lead.dataset.native08=primary[screen]?'home':'back';lead.setAttribute('aria-label',primary[screen]?'হোম':'ফিরে যান');lead.textContent=primary[screen]?'☪':'‹';if(primary[screen]){lead.style.background='#6548a8';lead.style.color='white'}
+    const title=document.createElement('div');title.className='native08-copy';const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=copy[0];small.textContent=copy[1];title.append(strong,small);
+    const more=document.createElement('button');more.type='button';more.className='native08-btn';more.dataset.native08='menu';more.textContent='⋯';more.setAttribute('aria-label','অপশন');more.setAttribute('aria-expanded','false');
+    const menu=document.createElement('div');menu.className='native08-menu';menu.hidden=true;
+    for(const [action,label] of [['home','হোম'],['settings','সেটিংস ও থিম'],['font','লেখার আকার'],['location','অবস্থান ও নামাজের সময়']]){const b=document.createElement('button');b.type='button';b.dataset.native08=action;b.textContent=label;menu.append(b)}
+    head.append(lead,title,more,menu);
+  }
+  function closeMenus(){document.querySelectorAll('.native08-menu').forEach(m=>{m.hidden=true;m.previousElementSibling?.setAttribute('aria-expanded','false')})}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=document.querySelector('.native08-menu:not([hidden])');if(open){const trigger=open.previousElementSibling;closeMenus();trigger?.focus()}}});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-native08]');if(!b){if(!e.target.closest('.native08-menu'))closeMenus();return}const a=b.dataset.native08;if(a==='menu'){const m=b.nextElementSibling,was=m.hidden;closeMenus();m.hidden=!was;b.setAttribute('aria-expanded',String(was));if(was)m.querySelector('button')?.focus();return}closeMenus();if(a==='font'){readingSize=readingSize==='normal'?'large':'normal';safeWrite('dhikr_dubai_reading_size_v3',readingSize);render();return}if(a==='back'){const prior=trail.pop();screen=prior?.screen||'worship';previousScreen=screen;render();window.scrollTo(0,prior?.y||0);return}screen=a==='home'?'today':'settings';render();window.scrollTo(0,0)});
+
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   function viewportY(){
     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
@@ -124,7 +148,9 @@
   render=function(){
     // Hide before the app replaces the old header so no stale header can stay interactive.
     show(false);
+    if(previousScreen!==screen){trail.push({screen:previousScreen,y:lastY});if(trail.length>40)trail.shift();previousScreen=screen;}
     const output=previousRender();
+    decorate();
     rebuild();
     lastY=viewportY();
     return output;
@@ -142,6 +168,7 @@
     show(false);
     window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   },true);
+  decorate();
   rebuild();
   lastY=viewportY();
 })();
