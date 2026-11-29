@@ -72,7 +72,9 @@ test('smart header settings action works and returns to top',async({page})=>{
   await expect(page.locator('#smart-mobile-header')).not.toHaveClass(/is-visible/);
   await scroll(page,900);
   await scroll(page,660);
-  await page.locator('#smart-mobile-header [data-screen="settings"]').click();
+  await page.locator('#smart-mobile-header [data-native08="menu"]').click();
+  await expect(page.locator('#smart-mobile-header .native08-menu')).toBeVisible();
+  await page.locator('#smart-mobile-header [data-native08="settings"]').click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
   await expect(page.locator('#smart-mobile-header')).not.toHaveClass(/is-visible/);
 });
