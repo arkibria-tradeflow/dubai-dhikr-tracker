@@ -72,9 +72,7 @@ test('smart header settings action works and returns to top',async({page})=>{
   await expect(page.locator('#smart-mobile-header')).not.toHaveClass(/is-visible/);
   await scroll(page,900);
   await scroll(page,660);
-  await page.locator('#smart-mobile-header [data-native08="menu"]').click();
-  await expect(page.locator('#smart-mobile-header .native08-menu')).toBeVisible();
-  await page.locator('#smart-mobile-header [data-native08="settings"]').click();
+  await page.locator('#smart-mobile-header [data-screen="settings"]').click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
   await expect(page.locator('#smart-mobile-header')).not.toHaveClass(/is-visible/);
 });
@@ -110,4 +108,39 @@ test('smart header remains hidden on desktop and preserves history',async({page}
   await scroll(page,510);
   await expect(page.locator('#smart-mobile-header')).toBeHidden();
   await expect(page.locator('.dc-dua-page')).toBeVisible();
+});
+
+
+test('native primary header menu opens, dismisses and navigates',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await open(page,'worship');
+  const head=page.locator('#root .native08-primary').first();
+  await expect(head.locator('strong').first()).toHaveText('ইবাদত');
+  const trigger=head.locator('[data-native08-menu]');
+  await trigger.click();
+  const menu=page.getByRole('dialog',{name:'আরও বিকল্প'});
+  await expect(menu).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await menu.getByRole('button',{name:'সেটিংস',exact:true}).click();
+  await expect(page.locator('.settings-card').first()).toBeVisible();
+  await expect(menu).toHaveCount(0);
+  await page.locator('#root [data-native08-back]').first().click();
+  await expect(page.locator('.nav [data-screen="worship"]')).toHaveAttribute('aria-current','page');
+});
+test('floating menu is accessible only while floating header is active',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await open(page,'quran');
+  await scroll(page,900);
+  await scroll(page,670);
+  const floating=page.locator('#smart-mobile-header');
+  await expect(floating).toHaveClass(/is-visible/);
+  await floating.locator('[data-native08-menu]').click();
+  await expect(page.getByRole('dialog',{name:'আরও বিকল্প'})).toBeVisible();
+  await scroll(page,780);
+  await expect(page.getByRole('dialog',{name:'আরও বিকল্প'})).toHaveCount(0);
+  await expect(floating).toHaveAttribute('aria-hidden','true');
 });

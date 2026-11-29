@@ -66,9 +66,7 @@ test('surah filters and navigation stay functional after compact layout',async({
   await expect(page.locator('.qc-quran-page .ex-surah-row.ex-unavailable')).toHaveCount(84);
   const href=await page.locator('.qc-quran-page .ex-surah-row[href]').first().getAttribute('href');
   expect(href).toContain('reader.html?surah=78&from=all');
-  await page.locator('.qc-quran-page [data-native08="menu"]').click();
-  await expect(page.locator('.qc-quran-page .native08-menu')).toBeVisible();
-  await page.locator('.qc-quran-page [data-native08="settings"]').click();
+  await page.locator('.qc-quran-page .ex-top-action[data-screen="settings"]').click();
   await expect(page.locator('.settings-card')).toHaveCount(4);
 });
 

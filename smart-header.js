@@ -17,30 +17,6 @@
   bar.inert=true;
   document.body.appendChild(bar);
 
-
-  const primary={today:['আজকের আমল','আজকের যিকির, দোয়া ও আমল'],worship:['ইবাদত','নামাজ, যিকির ও দোয়া'],quran:['আল-কুরআন','তিলাওয়াত ও বাংলা অর্থ'],stories:['ইসলামিক গল্প','ঈমান, শিক্ষা ও অনুপ্রেরণা'],more:['আরও','রেকর্ড, সেটিংস ও অন্যান্য']};
-  const secondary={prayers:['নামাজ','পাঁচ ওয়াক্ত নামাজ'],duas:['দোয়া','বিভিন্ন পরিস্থিতির দোয়া'],night:['তাহাজ্জুদ','রাতের নফল নামাজ'],daily21:['দৈনিক যিকির','নিয়মিত যিকির ও তাসবিহ'],history:['আমার রেকর্ড','দৈনন্দিন আমলের ইতিহাস'],settings:['সেটিংস','ব্যক্তিগত পছন্দ ও ব্যবস্থাপনা']};
-  const trail=[];let previousScreen=screen;
-  const style=document.createElement('style');
-  style.textContent='.native08-head{display:flex!important;align-items:center;gap:12px;min-height:60px;padding:8px 0!important;position:relative}.native08-copy{flex:1;min-width:0}.native08-copy strong,.native08-copy small{display:block}.native08-copy strong{font-size:18px;line-height:1.4}.native08-copy small{font-size:12px;opacity:.75}.native08-btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:22px}.native08-menu{position:absolute;right:0;top:100%;z-index:80;min-width:190px;padding:8px;border:1px solid currentColor;border-radius:12px;background:var(--paper,#102128);color:var(--ink,#fff);box-shadow:0 8px 24px #0004}.native08-menu button{display:block;width:100%;text-align:left;min-height:44px;background:transparent;border:0;color:inherit;padding:8px}.native08-menu[hidden]{display:none!important}.nav #nav.nav-in{display:grid!important;width:100%!important;max-width:600px!important;box-sizing:border-box!important;grid-template-columns:repeat(5,minmax(44px,1fr))!important;gap:0!important;padding:0!important;margin:0 auto!important}.nav #nav .nav-btn{width:100%!important;min-width:44px!important;max-width:none!important;box-sizing:border-box!important;min-height:58px!important;padding:4px!important}.nav-btn svg{width:24px;height:24px}.nav[hidden]{display:none!important}';
-  document.head.appendChild(style);
-  function decorate(){
-    if(hiddenScreens.has(screen))return;
-    const root=document.getElementById('root'),head=root?.querySelector(selector),copy=primary[screen]||secondary[screen];
-    if(!head||!copy||head.classList.contains('native08-head'))return;
-    head.classList.add('native08-head');
-    head.replaceChildren();
-    const lead=document.createElement('button');lead.className='native08-btn';lead.type='button';lead.dataset.native08=primary[screen]?'home':'back';lead.setAttribute('aria-label',primary[screen]?'হোম':'ফিরে যান');lead.textContent=primary[screen]?'☪':'‹';if(primary[screen]){lead.style.background='#6548a8';lead.style.color='white'}
-    const title=document.createElement('div');title.className='native08-copy';const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=copy[0];small.textContent=copy[1];title.append(strong,small);
-    const more=document.createElement('button');more.type='button';more.className='native08-btn';more.dataset.native08='menu';more.textContent='⋯';more.setAttribute('aria-label','অপশন');more.setAttribute('aria-expanded','false');
-    const menu=document.createElement('div');menu.className='native08-menu';menu.hidden=true;
-    for(const [action,label] of [['home','হোম'],['settings','সেটিংস ও থিম'],['font','লেখার আকার'],['location','অবস্থান ও নামাজের সময়']]){const b=document.createElement('button');b.type='button';b.dataset.native08=action;b.textContent=label;menu.append(b)}
-    head.append(lead,title,more,menu);
-  }
-  function closeMenus(){document.querySelectorAll('.native08-menu').forEach(m=>{m.hidden=true;m.previousElementSibling?.setAttribute('aria-expanded','false')})}
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=document.querySelector('.native08-menu:not([hidden])');if(open){const trigger=open.previousElementSibling;closeMenus();trigger?.focus()}}});
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-native08]');if(!b){if(!e.target.closest('.native08-menu'))closeMenus();return}const a=b.dataset.native08;if(a==='menu'){const m=b.nextElementSibling,was=m.hidden;closeMenus();m.hidden=!was;b.setAttribute('aria-expanded',String(was));if(was)m.querySelector('button')?.focus();return}closeMenus();if(a==='font'){readingSize=readingSize==='normal'?'large':'normal';safeWrite('dhikr_dubai_reading_size_v3',readingSize);render();return}if(a==='back'){const prior=trail.pop();screen=prior?.screen||'worship';previousScreen=screen;render();window.scrollTo(0,prior?.y||0);return}screen=a==='home'?'today':'settings';render();window.scrollTo(0,0)});
-
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   function viewportY(){
     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
@@ -55,6 +31,7 @@
   function show(next){
     next=Boolean(next&&source&&enabled()&&viewportY()>source.getBoundingClientRect().height+18);
     if(next===visible)return;
+    closeMenu(false);
     visible=next;
     bar.classList.toggle('is-visible',visible);
     bar.setAttribute('aria-hidden',visible?'false':'true');
@@ -69,6 +46,110 @@
     if(!root||!enabled())return null;
     return root.querySelector(selector);
   }
+  // C02-C: retain existing header controls and add secondary navigation in place.
+  const secondary={
+    prayers:['নামাজ','পাঁচ ওয়াক্ত নামাজ','worship'],
+    duas:['দোয়া','বিভিন্ন পরিস্থিতির দোয়া','worship'],
+    night:['তাহাজ্জুদ','রাতের নফল নামাজ','worship'],
+    daily21:['দৈনিক যিকির','নিয়মিত যিকির ও তাসবিহ','worship'],
+    'asma-list':['আসমাউল হুসনা','আল্লাহর সুন্দর নামসমূহ','worship'],
+    history:['আমার রেকর্ড','দৈনন্দিন আমলের ইতিহাস','more'],
+    settings:['সেটিংস','ব্যক্তিগত পছন্দ ও ব্যবস্থাপনা','more']
+  };
+  const visits=[];
+  let lastPage=screen;
+  function decorateSecondary(){
+    if(lastPage!==screen){visits.push(lastPage);if(visits.length>40)visits.shift();lastPage=screen}
+    const info=secondary[screen];
+    if(!info)return;
+    const root=document.getElementById('root');
+    const head=root?.querySelector(selector);
+    if(!head||head.querySelector('[data-native08-secondary]'))return;
+    const group=document.createElement('div');
+    group.dataset.native08Secondary='';
+    group.style.cssText='display:flex;align-items:center;gap:8px;min-width:0;flex:1';
+    const back=document.createElement('button');
+    back.type='button';
+    back.dataset.native08Back='';
+    back.setAttribute('aria-label','আগের পৃষ্ঠায় ফিরে যান');
+    back.style.cssText='min-width:44px;min-height:44px;flex:0 0 44px;border-radius:12px;background:transparent;color:inherit;border:1px solid currentColor';
+    back.textContent='←';
+    const copy=document.createElement('div');
+    copy.style.cssText='min-width:0;flex:1;text-align:left';
+    const title=document.createElement('strong');
+    title.style.cssText='display:block;font-size:var(--native08-title-size);line-height:1.35';
+    title.textContent=info[0];
+    const sub=document.createElement('small');
+    sub.style.cssText='display:block;font-size:var(--native08-subtitle-size);line-height:1.4';
+    sub.textContent=info[1];
+    copy.append(title,sub);group.append(back,copy);
+    const mark=head.querySelector('.ex-appmark,.brand');
+    if(mark)mark.replaceWith(group);
+    else if(head.matches('.ex-backhead')){
+      const oldBack=head.querySelector('button');
+      const oldTitle=head.querySelector('span');
+      if(oldBack&&oldTitle){oldBack.replaceWith(group);oldTitle.remove()}
+    }
+  }
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('[data-native08-back]'))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const fallback=secondary[screen]?.[2]||'today';
+    let dest=visits.pop();
+    while(dest===screen)dest=visits.pop();
+    screen=dest||fallback;lastPage=screen;
+    render();window.scrollTo(0,0);
+  },true);
+  // C02-D: one shared popover, using existing delegated application actions.
+  let menu=null,menuTrigger=null;
+  function closeMenu(restore=false){
+    if(!menu)return;
+    menu.remove();menu=null;
+    menuTrigger?.setAttribute('aria-expanded','false');
+    if(restore&&menuTrigger?.isConnected&&!menuTrigger.closest('[inert]'))menuTrigger.focus();
+    menuTrigger=null;
+  }
+  function decorateMenu(){
+    if(hiddenScreens.has(screen))return;
+    const head=document.getElementById('root')?.querySelector(selector);
+    if(!head||head.querySelector('[data-native08-menu]'))return;
+    const trigger=document.createElement('button');
+    trigger.type='button';trigger.dataset.native08Menu='';
+    trigger.setAttribute('aria-label','আরও বিকল্প');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.style.cssText='min-width:44px;min-height:44px;flex:0 0 44px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font-size:24px';
+    trigger.textContent='⋮';
+    head.appendChild(trigger);
+  }
+  function openMenu(trigger){
+    if(menu){closeMenu(true);return}
+    menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');
+    menu=document.createElement('div');
+    menu.setAttribute('role','dialog');menu.setAttribute('aria-label','আরও বিকল্প');
+    menu.style.cssText='position:fixed;z-index:1000;right:16px;max-width:calc(100vw - 32px);width:240px;padding:8px;border:1px solid #507159;border-radius:12px;background:#143c31;color:#f5efda;box-shadow:0 8px 24px #0005;max-height:65dvh;overflow:auto';
+    menu.style.top=Math.min(trigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';
+    const items=[['হোম','nav','today'],['লোকেশন ও নামাজের সময়','geo','open'],['লেখার আকার','font-size',''],['সেটিংস','nav','settings']];
+    for(const [label,action,value] of items){
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.style.cssText='display:block;width:100%;min-height:44px;text-align:left;padding:8px 12px;background:transparent;color:inherit;border:0;border-radius:8px;font:inherit';
+      if(action==='geo')b.dataset.geo=value;
+      else {b.dataset.action=action;if(value)b.dataset.screen=value}
+      menu.appendChild(b);
+    }
+    document.body.appendChild(menu);menu.querySelector('button').focus();
+  }
+  document.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-native08-menu]');
+    if(trigger){event.preventDefault();event.stopImmediatePropagation();openMenu(trigger);return}
+    if(menu&&!menu.contains(event.target))closeMenu(false);
+    else if(menu&&event.target.closest('button')){const current=menu;queueMicrotask(()=>{if(menu===current)closeMenu(false)})}
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(menu&&event.key==='Escape'){event.preventDefault();closeMenu(true)}
+  });
+  window.addEventListener('resize',()=>closeMenu(false));
+  window.addEventListener('scroll',()=>closeMenu(false),{passive:true});
   function rebuild(){
     const candidate=findSource();
     const changedScreen=activeScreen!==screen;
@@ -85,13 +166,20 @@
       return;
     }
     const signature=source.outerHTML;
-    if(signature===sourceSignature)return;
+    if(signature===sourceSignature&&bar.firstElementChild)return;
     sourceSignature=signature;
     const cloned=source.cloneNode(true);
     cloned.removeAttribute('id');
     cloned.removeAttribute('aria-hidden');
     cloned.inert=false;
     cloned.classList.add('smart-head-content');
+    cloned.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    cloned.querySelectorAll('[data-native08-menu]').forEach(el=>el.setAttribute('aria-expanded','false'));
+    // Keep legacy actions until their regression coverage is migrated; compact only the floating copy.
+    cloned.style.gap='4px';
+    cloned.querySelectorAll('button').forEach(el=>{el.style.flexShrink='0'});
+    const heading=cloned.querySelector('.ex-appmark,[data-native08-secondary],.brand');
+    if(heading){heading.style.minWidth='0';heading.style.overflow='hidden';heading.querySelectorAll('strong,small').forEach(el=>{el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.textOverflow='ellipsis'})}
     const wrap=document.createElement('div');
     wrap.className='smart-head-inner';
     wrap.appendChild(cloned);
@@ -147,10 +235,11 @@
   const previousRender=render;
   render=function(){
     // Hide before the app replaces the old header so no stale header can stay interactive.
+    closeMenu(false);
     show(false);
-    if(previousScreen!==screen){trail.push({screen:previousScreen,y:lastY});if(trail.length>40)trail.shift();previousScreen=screen;}
     const output=previousRender();
-    decorate();
+    decorateSecondary();
+    decorateMenu();
     rebuild();
     lastY=viewportY();
     return output;
@@ -168,7 +257,8 @@
     show(false);
     window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   },true);
-  decorate();
+  decorateSecondary();
+  decorateMenu();
   rebuild();
   lastY=viewportY();
 })();
