@@ -3,6 +3,7 @@
 (function installSmartScrollHeader(){
   'use strict';
   const maxWidth=767;
+  const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const hiddenScreens=new Set([
     'focus','quran-reader','dua-reader','night-reader','daily21-reader',
     'asma-reader','asma-list'
@@ -23,7 +24,7 @@
     return clamp(window.scrollY||window.pageYOffset||0,0,max);
   }
   function enabled(){
-    return window.innerWidth<=maxWidth&&!hiddenScreens.has(screen)&&
+    return !installed()&&window.innerWidth<=maxWidth&&!hiddenScreens.has(screen)&&
       !document.activeElement?.matches?.('input,textarea,select,[contenteditable="true"]')&&
       !document.body.classList.contains('focus-mode')&&
       !document.querySelector('.bk-overlay,.geo-overlay,.dua-flow-overlay:not([hidden])');
@@ -57,9 +58,11 @@
     settings:['সেটিংস','ব্যক্তিগত পছন্দ ও ব্যবস্থাপনা','more']
   };
   const visits=[];
+  let previousY=window.scrollY||0;
+  window.addEventListener('scroll',()=>{if(lastPage===screen)previousY=window.scrollY||0},{passive:true});
   let lastPage=screen;
   function decorateSecondary(){
-    if(lastPage!==screen){visits.push(lastPage);if(visits.length>40)visits.shift();lastPage=screen}
+    if(lastPage!==screen){visits.push({page:lastPage,y:previousY});if(visits.length>40)visits.shift();lastPage=screen}
     const info=secondary[screen];
     if(!info)return;
     const root=document.getElementById('root');
@@ -96,9 +99,9 @@
     event.preventDefault();event.stopImmediatePropagation();
     const fallback=secondary[screen]?.[2]||'today';
     let dest=visits.pop();
-    while(dest===screen)dest=visits.pop();
-    screen=dest||fallback;lastPage=screen;
-    render();window.scrollTo(0,0);
+    while(dest?.page===screen)dest=visits.pop();
+    screen=dest?.page||fallback;lastPage=screen;
+    render();window.scrollTo({top:installed()?(dest?.y||0):0,behavior:'instant'});
   },true);
   // C02-D: one shared popover, using existing delegated application actions.
   let menu=null,menuTrigger=null,menuY=0;
@@ -248,6 +251,7 @@
     const output=previousRender();
     decorateSecondary();
     decorateMenu();
+    markInstalledHeader();
     rebuild();
     if(retainedMenu&&menu===retainedMenu){
       const trigger=document.querySelector('#root [data-native08-menu]');
@@ -270,8 +274,13 @@
     show(false);
     window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   },true);
+  function markInstalledHeader(){
+    const head=document.getElementById('root')?.querySelector(selector);
+    if(head&&installed()&&!hiddenScreens.has(screen)&&!document.body.classList.contains('focus-mode'))head.classList.add('p10-native-header');
+  }
   decorateSecondary();
   decorateMenu();
+  markInstalledHeader();
   rebuild();
   lastY=viewportY();
 })();

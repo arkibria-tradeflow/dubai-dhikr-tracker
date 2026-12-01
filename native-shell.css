@@ -14,3 +14,14 @@
   body:has(.sr-book) .nav { display:none!important; }
   body:has(.sr-book) #root.shell { padding-bottom:0!important; }
 }
+
+/* P10.03: single real header in installed mode, no floating clone. */
+@media (display-mode: standalone) and (max-width:767px) {
+  #root .p10-native-header { position:sticky!important; top:0!important; z-index:21; min-height:calc(56px + env(safe-area-inset-top,0px))!important; height:auto!important; margin:0 -14px 12px!important; padding:env(safe-area-inset-top,0px) 14px 0!important; display:flex; align-items:center; gap:8px; background:var(--p10-surface)!important; border:0!important; border-bottom:1px solid var(--p10-line)!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; transform:none!important; filter:none!important; }
+  #root .p10-native-header :is(.ex-appmark,.brand,[data-native08-secondary]) { min-width:0; flex:1; }
+  #root .p10-native-header :is(strong,.brand-name) { font-size:17px!important; line-height:1.35!important; text-shadow:none!important; letter-spacing:0!important; }
+  #root .p10-native-header :is(small,.brand-sub) { font-size:11px!important; line-height:1.4!important; letter-spacing:0!important; text-shadow:none!important; }
+  #root .p10-native-header :is([data-native08-menu],[data-native08-back]) { border:0!important; border-radius:8px!important; min-width:44px; min-height:44px; box-shadow:none!important; }
+  #root .p10-native-header .ex-badge { width:32px!important; height:32px!important; flex:0 0 32px!important; box-shadow:none!important; }
+  #smart-mobile-header { display:none!important; }
+}
