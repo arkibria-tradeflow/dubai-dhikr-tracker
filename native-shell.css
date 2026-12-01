@@ -1,0 +1,16 @@
+/* P10.02: installed mobile shell. Keep document scrolling until header migration. */
+@media (display-mode: standalone) and (max-width:767px) {
+  :root { --p10-tab-height:56px; --p10-bottom:env(safe-area-inset-bottom,0px); --p10-surface:#102822; --p10-line:#36574a; --p10-active:#e6c77e; --p10-muted:#a4bdb0; }
+  html[data-zikr-theme="light"] { --p10-surface:#f5f6f0; --p10-line:#d5ded5; --p10-active:#245c40; --p10-muted:#52695d; }
+  html,body { min-height:100%; min-height:100dvh; }
+  body { overscroll-behavior-y:none; }
+  .app { min-height:100dvh; width:100%; }
+  body:not(.focus-mode) #root.shell { width:100%; max-width:100%; padding-inline:max(14px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-right,0px)) !important; padding-bottom:calc(var(--p10-tab-height) + var(--p10-bottom) + 16px) !important; }
+  .nav { position:fixed!important; inset:auto 0 0!important; width:100%!important; padding:0 env(safe-area-inset-right,0px) var(--p10-bottom) env(safe-area-inset-left,0px)!important; background:var(--p10-surface)!important; border-top:1px solid var(--p10-line)!important; box-shadow:none!important; }
+  .nav-in { width:100%!important; max-width:none!important; min-height:var(--p10-tab-height)!important; padding:0!important; gap:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+  .nav-btn { flex:1 1 0!important; width:20%!important; min-width:0!important; min-height:var(--p10-tab-height)!important; padding:4px 0!important; gap:3px!important; border:0!important; border-radius:0!important; box-shadow:none!important; color:var(--p10-muted)!important; background:transparent!important; }
+  .nav-btn.active { color:var(--p10-active)!important; background:transparent!important; }
+  .nav[hidden],body.focus-mode .nav { display:none!important; }
+  body:has(.sr-book) .nav { display:none!important; }
+  body:has(.sr-book) #root.shell { padding-bottom:0!important; }
+}
