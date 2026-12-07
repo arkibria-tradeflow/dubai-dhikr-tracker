@@ -57,7 +57,7 @@
     if(!status){existing?.remove();return}
     if(existing?.dataset.p3State===status.id)return;
     const parent=root.querySelector('.ex-view');
-    const header=parent?.querySelector('.ex-top');
+    const header=parent?.querySelector('.ex-top,.p10-header-spacer');
     if(!parent)return;
     if(existing)existing.outerHTML=bannerHtml(status);
     else if(header)header.insertAdjacentHTML('afterend',bannerHtml(status));
