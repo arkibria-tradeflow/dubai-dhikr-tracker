@@ -11,12 +11,12 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
+    const cache=await caches.open(CACHE).catch(()=>null);
     const url=new URL(request.url);
     const canonical=new URL(url.pathname,self.location.origin).href;
     const isStatic=request.mode!=='navigate'&&['script','style','image','font'].includes(request.destination)&&ASSETS.some(asset=>new URL(asset,self.registration.scope).href===canonical);
-    if(isStatic){
-      const hit=await cache.match(request,{ignoreSearch:true});
+    if(isStatic&&cache){
+      const hit=await cache.match(request,{ignoreSearch:true}).catch(()=>null);
       if(hit)return hit;
     }
     try{
@@ -29,7 +29,7 @@ self.addEventListener('fetch',event=>{
       }
       return response;
     }catch(e){
-      const cached=await cache.match(request,{ignoreSearch:true});
+      const cached=cache?await cache.match(request,{ignoreSearch:true}).catch(()=>null):null;
       if(cached)return cached;
       if(request.mode==='navigate'){
         return new Response(

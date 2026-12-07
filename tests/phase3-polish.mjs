@@ -53,8 +53,8 @@ test('offline PWA uses ignoreSearch to find a versioned cached script',async()=>
   let requested=null;
   const cached=new Response('cached-js',{status:200,headers:{'Content-Type':'text/javascript'}});
   const ctx={
-    self:{location:{origin:'https://example.test'},addEventListener:(name,fn)=>{events[name]=fn}},
-    caches:{match:async(req,options)=>{requested={req,options};return cached}},
+    self:{registration:{scope:'https://example.test/'},location:{origin:'https://example.test'},addEventListener:(name,fn)=>{events[name]=fn}},
+    caches:{open:async()=>({match:async(req,options)=>{requested={req,options};return cached}})},
     fetch:()=>Promise.reject(new Error('offline')),
     URL,Response
   };
@@ -72,8 +72,8 @@ test('offline PWA uses ignoreSearch to find a versioned cached script',async()=>
 test('uncached offline navigation returns a recoverable document, not an empty response',async()=>{
   const events={};
   const ctx={
-    self:{location:{origin:'https://example.test'},addEventListener:(name,fn)=>{events[name]=fn}},
-    caches:{match:async()=>undefined},
+    self:{registration:{scope:'https://example.test/'},location:{origin:'https://example.test'},addEventListener:(name,fn)=>{events[name]=fn}},
+    caches:{open:async()=>({match:async()=>undefined})},
     fetch:()=>Promise.reject(new Error('offline')),
     URL,Response
   };
@@ -84,4 +84,13 @@ test('uncached offline navigation returns a recoverable document, not an empty r
   assert.equal(result.status,503);
   assert.match(result.headers.get('content-type'),/text\/html/);
   assert.match(await result.text(),/ইন্টারনেট সংযোগ নেই/);
+});
+
+test('precached static script avoids network while navigation remains network first',async()=>{
+ const events={};let calls=0;
+ const ctx={self:{registration:{scope:'https://example.test/'},location:{origin:'https://example.test'},addEventListener:(n,f)=>events[n]=f},caches:{open:async()=>({match:async()=>new Response('cached'),put:async()=>{}})},fetch:async()=>{calls++;return new Response('network')},URL,Response};
+ runInNewContext(sw,ctx);let pending;
+ const request={method:'GET',url:'https://example.test/app.js?v=12',mode:'cors',destination:'script'};
+ events.fetch({request,respondWith:p=>pending=p});assert.equal(await (await pending).text(),'cached');assert.equal(calls,0);
+ events.fetch({request:{...request,url:'https://example.test/',mode:'navigate',destination:'document'},respondWith:p=>pending=p});assert.equal(await (await pending).text(),'network');assert.equal(calls,1);
 });
