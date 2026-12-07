@@ -48,3 +48,19 @@
  #root .p2-home .ex-prayer-status {font-size:12px!important;white-space:nowrap;}
  #root .p2-home .salah-learn-shortcut {min-height:44px!important;font-size:12px!important;padding:4px!important;margin:0!important;border-radius:8px!important;}
 }
+
+/* P10.05: installed worship hub, grouped native list. */
+@media (display-mode: standalone) and (max-width:767px) {
+ #root .native08-worship .ex-mini-title {margin:14px 0 6px!important;}
+ #root .native08-worship .ex-mini-title h2 {font-size:15px!important;line-height:1.5;}
+ #root .native08-worship .ex-more-list {display:grid!important;gap:0!important;border:1px solid var(--p10-line);border-radius:12px;overflow:hidden;background:var(--p10-surface);}
+ #root .native08-worship .ex-more-list>button {display:flex!important;align-items:center;gap:10px!important;min-height:62px!important;width:100%;padding:8px 12px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--p10-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:start;}
+ #root .native08-worship .ex-more-list>button:last-child {border-bottom:0!important;}
+ #root .native08-worship .ex-more-list>button>span:first-child {width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid;place-items:center;border-radius:8px!important;font-size:20px!important;}
+ #root .native08-worship .ex-more-list>button>div {flex:1;min-width:0;}
+ #root .native08-worship .ex-more-list>button b {font-size:15px!important;line-height:1.4;}
+ #root .native08-worship .ex-more-list>button small {font-size:12px!important;line-height:1.5;white-space:normal;overflow-wrap:anywhere;}
+ #root .native08-worship .ex-more-list>button>span:last-child {flex:0 0 16px;text-align:center;font-size:22px!important;}
+ #root .native08-worship .ex-more-list>button:active {opacity:.75;}
+ #root .native08-worship .ex-more-list>button:focus-visible {outline:2px solid currentColor;outline-offset:-3px;}
+}
