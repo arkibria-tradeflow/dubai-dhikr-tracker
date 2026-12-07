@@ -120,3 +120,16 @@
  #root .p10-more .ex-privacy {font-size:12px!important;line-height:1.6;}
  #root:has(.p10-native-header) .settings-card {box-shadow:none!important;}
 }
+
+/* P10.09: scoped touch feedback; preserve reader and counter gestures. */
+@media (display-mode: standalone) and (max-width:767px) {
+ .nav .nav-btn, #root .p10-native-header button, #root .p10-more .ex-more-list>button, #root .native08-worship .ex-more-list>button, #root .qc-quran-page .ex-surah-row, #root .story-page .story-section-grid button {touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 100ms ease,background-color 120ms ease;}
+ .nav .nav-btn:active, #root .p10-native-header button:active {opacity:.7;}
+ .nav .nav-btn:focus-visible, #root .p10-native-header button:focus-visible, #root .p10-more button:focus-visible, #root .story-page button:focus-visible {outline:2px solid var(--p10-active);outline-offset:-3px;}
+ #root .story-page .story-filters {overscroll-behavior-inline:contain;scrollbar-width:thin;}
+ html {scroll-padding-top:calc(56px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(var(--p10-tab-height) + var(--p10-bottom));}
+}
+@media (display-mode: standalone) and (prefers-reduced-motion:reduce) {
+ .nav .nav-btn, #root .p10-native-header button, #root .p10-more button, #root .native08-worship button, #root .qc-quran-page .ex-surah-row, #root .story-page button {transition:none!important;animation:none!important;}
+ html {scroll-behavior:auto!important;}
+}
