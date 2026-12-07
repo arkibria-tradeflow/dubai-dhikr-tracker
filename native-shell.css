@@ -64,3 +64,19 @@
  #root .native08-worship .ex-more-list>button:active {opacity:.75;}
  #root .native08-worship .ex-more-list>button:focus-visible {outline:2px solid currentColor;outline-offset:-3px;}
 }
+
+/* P10.06: compact installed Quran catalogue; reader untouched. */
+@media (display-mode: standalone) and (max-width:767px) {
+ #root .qc-quran-page .qc-intro {padding:4px 0 8px!important;margin:0 0 8px!important;border-color:var(--p10-line)!important;}
+ #root .qc-quran-page .qc-title-group h1 {font-size:17px!important;color:inherit!important;}
+ #root .qc-quran-page .qc-title-group p {margin-top:3px!important;color:var(--p10-muted)!important;}
+ #root .qc-quran-page .qc-today {min-width:76px;padding:5px 8px!important;border-radius:9px!important;background:var(--p10-surface)!important;border-color:var(--p10-line)!important;}
+ #root .qc-quran-page .qc-today>span,#root .qc-quran-page .qc-today strong small {color:var(--p10-muted)!important;}
+ #root .qc-quran-page .qc-today strong {color:var(--p10-active)!important;font-size:19px!important;}
+ #root .qc-quran-page .ex-search {min-height:44px!important;margin:8px 0!important;border-radius:10px!important;box-shadow:none!important;}
+ #root .qc-quran-page .ex-segment {gap:2px!important;padding:3px!important;border-radius:10px!important;}
+ #root .qc-quran-page .ex-segment button {min-height:44px!important;font-size:12px!important;}
+ #root .qc-quran-page .ex-surah-row {min-height:58px!important;padding:7px 10px!important;gap:8px!important;border-radius:9px!important;box-shadow:none!important;}
+ #root .qc-quran-page .native08-quran-resume {min-height:52px!important;border-radius:10px!important;border-color:var(--p10-line)!important;background:var(--p10-surface)!important;}
+ #root .qc-quran-page .ex-surah-row:active {opacity:.78;}
+}
