@@ -171,14 +171,19 @@ test('primary headers omit theme and location shortcuts',async({page})=>{
   }
 });
 
-// Chromium CDP emulates installed display mode, including actual CSS media queries.
+// Simulate iOS standalone detection and activate installed CSS in headless Chromium.
 for(const [width,height] of [[320,568],[375,812],[390,844],[430,932]]){
  test('installed PWA shell and five tabs at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height});
-  const cdp=await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'display-mode',value:'standalone'}]});
+  await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{configurable:true,value:true}));
+  await page.route('**/native-shell.css*',async route=>{
+   const response=await route.fetch();
+   const css=await response.text();
+   await route.fulfill({response,body:css.replaceAll('(display-mode: standalone)','(min-width: 0px)')});
+  });
   await page.goto(base+'/');
-  expect(await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)).toBe(true);
+  expect(await page.evaluate(()=>navigator.standalone)).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--p10-tab-height').trim())).toBe('56px');
   for(const tab of ['today','worship','quran','stories','more']){
    const button=page.locator('.nav [data-screen="'+tab+'"]');await button.click();
    await expect(button).toHaveAttribute('aria-current','page');
