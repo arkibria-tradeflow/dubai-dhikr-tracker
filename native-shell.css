@@ -102,3 +102,21 @@
  #root .story-page .story-list button {min-height:48px!important;box-shadow:none!important;}
  #root .story-page button:active {opacity:.8;}
 }
+
+/* P10.08: installed More and settings layout. */
+@media (display-mode: standalone) and (max-width:767px) {
+ #root .p10-more .ex-page-title {font-size:18px!important;margin:4px 0!important;}
+ #root .p10-more .ex-subcopy {font-size:12px!important;margin:4px 0 12px!important;}
+ #root .p10-more .ex-mini-title {margin:14px 0 6px!important;}
+ #root .p10-more .ex-mini-title h2 {font-size:15px!important;}
+ #root .p10-more .ex-more-list {display:grid!important;gap:0!important;border:1px solid var(--p10-line);border-radius:12px;overflow:hidden;background:var(--p10-surface);}
+ #root .p10-more .ex-more-list>button {display:flex!important;align-items:center;gap:10px!important;min-height:60px!important;width:100%;padding:8px 12px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--p10-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:start;}
+ #root .p10-more .ex-more-list>button:last-child {border-bottom:0!important;}
+ #root .p10-more .ex-more-list>button>span:first-child {width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid;place-items:center;border-radius:8px!important;font-size:20px!important;}
+ #root .p10-more .ex-more-list>button>div {flex:1;min-width:0;}
+ #root .p10-more .ex-more-list b {font-size:15px!important;}
+ #root .p10-more .ex-more-list small {font-size:12px!important;white-space:normal;overflow-wrap:anywhere;}
+ #root .p10-more .ex-more-list>button:active {opacity:.75;}
+ #root .p10-more .ex-privacy {font-size:12px!important;line-height:1.6;}
+ #root:has(.p10-native-header) .settings-card {box-shadow:none!important;}
+}
