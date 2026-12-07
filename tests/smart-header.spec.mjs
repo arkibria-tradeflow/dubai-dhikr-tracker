@@ -170,3 +170,22 @@ test('primary headers omit theme and location shortcuts',async({page})=>{
     await expect(page.locator('#root .ex-top .geo-header-pin,#root .ex-top .ex-top-action,#root .ex-top [data-native08-theme]')).toHaveCount(0);
   }
 });
+
+// Chromium CDP emulates installed display mode, including actual CSS media queries.
+for(const [width,height] of [[320,568],[375,812],[390,844],[430,932]]){
+ test('installed PWA shell and five tabs at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height});
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'display-mode',value:'standalone'}]});
+  await page.goto(base+'/');
+  expect(await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)).toBe(true);
+  for(const tab of ['today','worship','quran','stories','more']){
+   const button=page.locator('.nav [data-screen="'+tab+'"]');await button.click();
+   await expect(button).toHaveAttribute('aria-current','page');
+   await expect(page.locator('#root .p10-native-header').first()).toBeVisible();
+   await expect(page.locator('#smart-mobile-header')).toBeHidden();
+   const g=await page.evaluate(()=>{const nav=document.querySelector('.nav'),r=nav.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,scroll:document.documentElement.scrollWidth,targets:[...nav.querySelectorAll('.nav-btn')].map(b=>b.getBoundingClientRect().height)}});
+   expect(g.left).toBeGreaterThanOrEqual(-2);expect(g.right).toBeLessThanOrEqual(g.w+2);expect(Math.abs(g.bottom-g.h)).toBeLessThanOrEqual(2);expect(g.scroll).toBeLessThanOrEqual(g.w+2);expect(g.targets).toHaveLength(5);expect(Math.min(...g.targets)).toBeGreaterThanOrEqual(44);
+  }
+ });
+}
