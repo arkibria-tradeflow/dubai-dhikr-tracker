@@ -187,7 +187,7 @@ for(const [width,height] of [[320,568],[375,812],[390,844],[430,932]]){
   for(const tab of ['today','worship','quran','stories','more']){
    const button=page.locator('.nav [data-screen="'+tab+'"]');await button.click();
    await expect(button).toHaveAttribute('aria-current','page');
-   await expect(page.locator('#root .p10-native-header').first()).toBeVisible();
+   await expect(page.locator('#p10-header-host .p10-native-header').first()).toBeVisible();
    await expect(page.locator('#smart-mobile-header')).toBeHidden();
    const g=await page.evaluate(()=>{const nav=document.querySelector('.nav'),r=nav.getBoundingClientRect();return {left:r.left,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,scroll:document.documentElement.scrollWidth,targets:[...nav.querySelectorAll('.nav-btn')].map(b=>b.getBoundingClientRect().height)}});
    expect(g.left).toBeGreaterThanOrEqual(-2);expect(g.right).toBeLessThanOrEqual(g.w+2);expect(Math.abs(g.bottom-g.h)).toBeLessThanOrEqual(2);expect(g.scroll).toBeLessThanOrEqual(g.w+2);expect(g.targets).toHaveLength(5);expect(Math.min(...g.targets)).toBeGreaterThanOrEqual(44);

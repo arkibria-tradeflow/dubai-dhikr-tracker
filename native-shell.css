@@ -149,3 +149,18 @@
  .nav {padding-bottom:env(safe-area-inset-bottom,0px)!important;}
  html {scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));}
 }
+
+/* P10.14: move the real header out of the scrolling page, not a clone. */
+@media (display-mode: standalone) and (max-width:767px) {
+ #p10-header-host:empty {display:none;}
+ #p10-header-host {position:fixed;inset:0 0 auto;z-index:40;background:var(--p10-surface);filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+ #p10-header-host .p10-native-header {position:static!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px!important;height:calc(64px + env(safe-area-inset-top,0px))!important;min-height:0!important;background:var(--p10-surface)!important;border:0!important;border-bottom:1px solid var(--p10-line)!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ #p10-header-host .p10-native-header * {filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;text-shadow:none!important;animation:none!important;opacity:1!important;}
+ #p10-header-host .ex-appmark {min-width:0;flex:1;gap:8px;}
+ #p10-header-host .ex-badge {width:32px;height:32px;flex:0 0 32px;background:transparent;border:0;box-shadow:none;}
+ #p10-header-host strong,#p10-header-host .brand-name {font-size:18px!important;line-height:1.35;color:var(--p10-heading,#fcfff5)!important;}
+ #p10-header-host small,#p10-header-host .brand-sub {font-size:11px!important;line-height:1.4;color:var(--p10-active)!important;letter-spacing:0!important;}
+ html[data-zikr-theme="light"] #p10-header-host {--p10-heading:#18372b;}
+ #p10-header-host [data-native08-menu],#p10-header-host [data-native08-back] {border:0!important;color:var(--p10-active);min-width:44px;min-height:44px;}
+ .p10-header-spacer {height:calc(64px + env(safe-area-inset-top,0px) + 12px);flex:none;}
+}

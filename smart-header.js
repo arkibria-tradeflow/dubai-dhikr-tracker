@@ -248,13 +248,14 @@
     const retainedMenu=keepMenu?menu:null;
     if(!keepMenu)closeMenu(false);
     show(false);
+    document.getElementById('p10-header-host')?.replaceChildren();
     const output=previousRender();
     decorateSecondary();
     decorateMenu();
     markInstalledHeader();
     rebuild();
     if(retainedMenu&&menu===retainedMenu){
-      const trigger=document.querySelector('#root [data-native08-menu]');
+      const trigger=document.querySelector('#p10-header-host [data-native08-menu],#root [data-native08-menu]');
       if(trigger){menuTrigger=trigger;trigger.setAttribute('aria-expanded','true');menuY=viewportY();menu.style.top=Math.min(trigger.getBoundingClientRect().bottom+8,Math.max(8,window.innerHeight-260))+'px';}
       else closeMenu(false);
     }
@@ -276,7 +277,11 @@
   },true);
   function markInstalledHeader(){
     const head=document.getElementById('root')?.querySelector(selector);
-    if(head&&installed()&&!hiddenScreens.has(screen)&&!document.body.classList.contains('focus-mode'))head.classList.add('p10-native-header');
+    if(!installed()||window.innerWidth>maxWidth||!head||hiddenScreens.has(screen)||document.body.classList.contains('focus-mode'))return;
+    let host=document.getElementById('p10-header-host');
+    if(!host){host=document.createElement('div');host.id='p10-header-host';document.body.prepend(host);}
+    const spacer=document.createElement('div');spacer.className='p10-header-spacer';spacer.setAttribute('aria-hidden','true');
+    head.before(spacer);head.classList.add('p10-native-header');host.replaceChildren(head);
   }
   decorateSecondary();
   decorateMenu();
